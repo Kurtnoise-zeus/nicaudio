@@ -51,6 +51,7 @@ cmake --build build --config Release
 ```
 Visual Studio: `msbuild NicAudio.sln /p:Configuration=Release /p:Platform=x64 /p:AviSynthPlusInclude=<...>\avs_core\include`
 (`Platform=x86` for 32-bit).
+ARM64 (Windows on ARM): `msbuild NicAudio.sln /p:Configuration=Release /p:Platform=ARM64 /p:AviSynthPlusInclude=<...>\avs_core\include`, or `cmake -S . -B build-arm64 -A ARM64 -DAVISYNTH_INCLUDE_DIR=...` with Visual Studio (ARM64 build tools installed). The code has no x86 intrinsics or assembly (`liba52`'s `__asm__` byte-swap is disabled with `#if 0`), so it builds as plain C/C++. An ARM64 DLL only loads in a native ARM64 AviSynth+; the x64 DLL keeps working in x64 hosts under emulation.
 
 ## Tests (actually run)
 `tests/run_tests.sh` generates its samples with ffmpeg and compares against ffmpeg through a real AviSynth+ 3.7.6 core (Linux x64):
@@ -60,6 +61,7 @@ Real DD+ samples (not in the repository): 2 "Dolby Digital Plus + Atmos" 5.1 str
 Also verified: sparse files of 3 GB (streamed WAV) and 5 GB (RAW).
 
 ## Known limitations
+- ARM64: configurations added (`Debug|ARM64`, `Release|ARM64`) but not yet built or tested here. Float decoders (AC-3, E-AC-3, DTS, MPEG audio) may differ from x64 in the last bits (fused multiply-add); TrueHD/MLP is integer and should stay bit-exact.
 - DTS: tested only on a stream encoded by ffmpeg (experimental encoder); amplitude differences observed depending on the stream. Needs validation with real DTS.
 - AC-3: after a seek, the output differs by about 2e-5 (liba52 dither LFSR); not bit-exact.
 - E-AC-3: AHT/SPX validated only on synthetic streams; it was not checked whether the real samples provided (5.1 Atmos, 7.1) use either. FFmpeg is not a perfect oracle (see above), so a 100% comparison is not possible. When the 7.1 core is AC-3, its dither (liba52) and that of the dependent channels do not follow the same sequence as FFmpeg (noise only). After a seek, the noise component (dither/SPX) differs from a sequential decode (as in FFmpeg).

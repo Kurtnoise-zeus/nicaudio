@@ -562,7 +562,7 @@ static AVSValue __cdecl Create_NicSource(AVSValue args, void*, IScriptEnvironmen
 // Required by the AviSynth+ plugin interface: filled in by AvisynthPluginInit3.
 const AVS_Linkage* AVS_linkage = nullptr;
 
-// AviSynth+ entry point (x86: _AvisynthPluginInit3@8, x64: AvisynthPluginInit3).
+// AviSynth+ entry point (x86: _AvisynthPluginInit3@8, x64 / ARM64: AvisynthPluginInit3).
 NIC_EXPORT const char* __stdcall AvisynthPluginInit3(IScriptEnvironment* env, const AVS_Linkage* const vectors)
 {
         AVS_linkage = vectors;
