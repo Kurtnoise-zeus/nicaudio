@@ -8,6 +8,7 @@
       AC-3, E-AC-3 (+ dependent substream, e.g. DD+ 7.1)
       DTS core, DTS-HD High Resolution Audio, DTS-HD Master Audio, DTS Express (LBR)
       Dolby TrueHD (+ Atmos flag, + embedded AC-3 core), MLP
+      Dolby Atmos carried in E-AC-3 (JOC, ETSI TS 103 420): EMDF container with JOC / OAMD payloads
       MPEG audio layer I / II / III, and the magic numbers of the PCM containers
 
     Detection only: NicAudio cannot decode TrueHD / MLP / DTS-HD extensions; the
@@ -45,7 +46,10 @@ struct NicFormatInfo {
     int         lfe = 0;          // number of LFE channels in it
     int         bits = 0;         // 0 = unknown
     int         bitrate = 0;      // bits/s, 0 = unknown / variable
-    bool        atmos = false;    // TrueHD with a spatial (Atmos) substream
+    bool        atmos = false;    // TrueHD with a spatial (Atmos) substream, or E-AC-3 with JOC side information
+    int         objects = 0;      // E-AC-3 + Atmos: number of JOC objects (ETSI TS 103 420), LFE not included
+    int         joc_dmx = -1;     // E-AC-3 + Atmos: joc_dmx_config_idx (0 5.X, 1 7.X, 2 5.X+2, 3/4 same + 90 degrees phase)
+    int         oamd_objects = 0; // E-AC-3 + Atmos: object_count of the object audio metadata (beds + ISF + dynamic)
     bool        ac3core = false;  // TrueHD / DD+ stream with an AC-3 core
     bool        dependent = false;// E-AC-3 dependent substream present
     int         core_channels = 0;   // DTS core / TrueHD stereo presentation, for information

@@ -18,6 +18,9 @@
 extern "C" {
 #include "a52.h"
 #include "eac3dec.h"
+#include "emdf.h"
+#include "joc.h"
+#include "oamd.h"
 }
 
 namespace {
@@ -514,6 +517,39 @@ std::string NicFormatInfo::layout() const {
     return t;
 }
 
+// Dolby Atmos in E-AC-3: an EMDF container (ETSI TS 102 366 annex H) with a JOC payload (ETSI TS 103 420 clause 6)
+// in one of the first access units. The container must parse exactly (see emdf.h), so stray data is not reported.
+static void DetectJoc(const uint8_t* data, size_t size, const std::vector<Fr>& v, NicFormatInfo& o) {
+    int checked = 0;
+    for (const Fr& f : v) {
+        if (f.type != T_EAC3 && f.type != T_EAC3DEP && f.type != T_AC3) continue;
+        if (++checked > 32) break;
+        emdf_container_t c;
+        size_t len = f.pos + f.len <= size ? f.len : size - f.pos;   // the last frame of a walk may be truncated
+        if (!emdf_find(data + f.pos, len, EMDF_CODECDATA_AUTO, &c)) continue;
+        const emdf_payload_t* pj = emdf_payload(&c, EMDF_PAYLOAD_JOC);
+        if (!pj) continue;
+        joc_frame_t* j = new joc_frame_t;
+        int r = joc_parse(data + f.pos, pj->bitpos, pj->size, j);
+        if (r == JOC_OK && j->exact) { o.objects = j->num_objects; o.joc_dmx = j->dmx_config; }
+        else if (r == JOC_UNSUPPORTED) o.joc_dmx = j->dmx_config;
+        delete j;
+        if (!o.objects && o.joc_dmx < 0) continue;
+        const emdf_payload_t* po = emdf_payload(&c, EMDF_PAYLOAD_OAMD);
+        if (po) {
+            oamd_t* m = new oamd_t;
+            oamd_reset(m);
+            for (int opts = 0; opts < 4 && !o.oamd_objects; opts++)      // object_count precedes every open reading
+                if (oamd_parse(data + f.pos, po->bitpos, po->size, opts, m)) o.oamd_objects = m->object_count;
+            delete m;
+        }
+        o.atmos = true;
+        o.name = "Dolby Digital Plus + Atmos (E-AC-3 JOC)";
+        o.ext += o.ext.empty() ? "joc" : "+joc";
+        return;
+    }
+}
+
 bool NicDetectFormat(const uint8_t* data, size_t size, NicFormatInfo& out) {
     out = NicFormatInfo();
     if (size > kScanLimit) size = kScanLimit;
@@ -526,6 +562,7 @@ bool NicDetectFormat(const uint8_t* data, size_t size, NicFormatInfo& out) {
         if (!IsCandidate(data + p, size - p)) continue;
         if (!Walk(data, size, p, v)) continue;
         Classify(v, out);
+        if (out.format == NIC_FMT_EAC3) DetectJoc(data, size, v, out);
         if (out.format != NIC_FMT_UNKNOWN) return true;
     }
     // 14 bit packed DTS cannot be chained without unpacking: accept its core sync word alone
@@ -555,10 +592,10 @@ std::string NicFormatToString(const NicFormatInfo& f) {
     char t[512];
     snprintf(t, sizeof t,
              "codec=%s;name=%s;channels=%d;layout=%s;samplerate=%d;bits=%d;bitrate=%d;atmos=%d;ac3core=%d;dependent=%d;"
-             "ext=%s;core_channels=%d;core_samplerate=%d;frames=%d",
+             "ext=%s;core_channels=%d;core_samplerate=%d;frames=%d;objects=%d;joc_dmx=%d;oamd_objects=%d",
              f.codec.empty() ? "unknown" : f.codec.c_str(), f.name.empty() ? "unknown" : f.name.c_str(), f.channels,
              f.layout().c_str(), f.samplerate, f.bits, f.bitrate, f.atmos ? 1 : 0, f.ac3core ? 1 : 0, f.dependent ? 1 : 0,
-             f.ext.c_str(), f.core_channels, f.core_samplerate, f.frames);
+             f.ext.c_str(), f.core_channels, f.core_samplerate, f.frames, f.objects, f.joc_dmx, f.oamd_objects);
     return t;
 }
 

@@ -64,7 +64,7 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(AviSynthPlusInclude);src;src\liba52;src\libdts;src\libeac3;src\libmlp;src\mpg123;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(AviSynthPlusInclude);src;src\liba52;src\libdts;src\libeac3;src\libmlp;src\libjoc;src\mpg123;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>HAVE_CONFIG_H;FPM_DEFAULT;ASO_ZEROCHECK;NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <DisableSpecificWarnings>4244;4305;4311;4018;4267;4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -136,6 +136,18 @@
     <ClCompile Include="src\libmlp\mlpdec.c">
       <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
+    <ClCompile Include="src\libjoc\emdf.c">
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <ClCompile Include="src\libjoc\joc.c">
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <ClCompile Include="src\libjoc\oamd.c">
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <ClCompile Include="src\libjoc\ts_103420_tables.c">
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
     <ClCompile Include="src\mpg123\common.c">
       <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
@@ -169,6 +181,11 @@
     <ClInclude Include="src\libeac3\eac3dec.h" />
     <ClInclude Include="src\libeac3\eac3_tables.h" />
     <ClInclude Include="src\libmlp\mlpdec.h" />
+    <ClInclude Include="src\libjoc\emdf.h" />
+    <ClInclude Include="src\libjoc\joc.h" />
+    <ClInclude Include="src\libjoc\joc_bits.h" />
+    <ClInclude Include="src\libjoc\joc_tables.h" />
+    <ClInclude Include="src\libjoc\oamd.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="src\Script.rc" />

@@ -1,0 +1,54 @@
+# sh tests/joc/run_joc_tests.sh <jocdump built with -fsanitize=address,undefined> <ffmpeg E-AC-3 5.1 without Atmos>
+# Linux x64, gcc 13, python 3.13.18, 2026-12-09
+== 1. reference model selftest
+huffman coarse_generic         symbols= 96 complete=True maxlen=23
+huffman fine_generic           symbols=192 complete=True maxlen=24
+huffman coarse_coeff_sparse    symbols= 96 complete=True maxlen=16
+huffman fine_coeff_sparse      symbols=192 complete=True maxlen=18
+huffman 5ch_pos_index_sparse   symbols=  5 complete=True maxlen=3
+huffman 7ch_pos_index_sparse   symbols=  7 complete=True maxlen=4
+table 54: monotonic, covers every band, sb_to_pb(15 bands, 24) = 13 (13 in 6.6.5): True
+QMF corrected synthesis (2j-255): delay 577, gain 1.000000, SNR 78.2 dB
+QMF synthesis as printed (2j-129): delay 514, gain 0.5753, SNR 0.2 dB  (does not reconstruct)
+SELFTEST PASS
+== 2. round trip (C parser vs reference writer)
+PASS  opts=0 codecdata=spec seed=1 (5017 lines)
+PASS  opts=0 codecdata=spec seed=2 (4410 lines)
+PASS  opts=0 codecdata=spec seed=3 (3901 lines)
+PASS  opts=0 codecdata=varbits seed=1 (4205 lines)
+PASS  opts=0 codecdata=varbits seed=2 (5309 lines)
+PASS  opts=0 codecdata=varbits seed=3 (4463 lines)
+PASS  opts=1 codecdata=spec seed=1 (5257 lines)
+PASS  opts=1 codecdata=spec seed=2 (8313 lines)
+PASS  opts=1 codecdata=spec seed=3 (5471 lines)
+PASS  opts=1 codecdata=varbits seed=1 (4120 lines)
+PASS  opts=1 codecdata=varbits seed=2 (5303 lines)
+PASS  opts=1 codecdata=varbits seed=3 (4202 lines)
+PASS  opts=2 codecdata=spec seed=1 (11084 lines)
+PASS  opts=2 codecdata=spec seed=2 (4724 lines)
+PASS  opts=2 codecdata=spec seed=3 (3342 lines)
+PASS  opts=2 codecdata=varbits seed=1 (4764 lines)
+PASS  opts=2 codecdata=varbits seed=2 (4112 lines)
+PASS  opts=2 codecdata=varbits seed=3 (4812 lines)
+PASS  opts=3 codecdata=spec seed=1 (6192 lines)
+PASS  opts=3 codecdata=spec seed=2 (4394 lines)
+PASS  opts=3 codecdata=spec seed=3 (4798 lines)
+PASS  opts=3 codecdata=varbits seed=1 (3505 lines)
+PASS  opts=3 codecdata=varbits seed=2 (4110 lines)
+PASS  opts=3 codecdata=varbits seed=3 (6626 lines)
+== 3. calibration
+PASS  written opts=0 codecdata=spec -> found opts=0, codecdata 69 0
+PASS  written opts=0 codecdata=varbits -> found opts=0, codecdata 0 69
+PASS  written opts=1 codecdata=spec -> found opts=1, codecdata 69 0
+PASS  written opts=1 codecdata=varbits -> found opts=1, codecdata 0 69
+PASS  written opts=2 codecdata=spec -> found opts=2, codecdata 69 0
+PASS  written opts=2 codecdata=varbits -> found opts=2, codecdata 0 69
+PASS  written opts=3 codecdata=spec -> found opts=3, codecdata 69 0
+PASS  written opts=3 codecdata=varbits -> found opts=3, codecdata 0 69
+== 4. robustness on corrupted streams
+PASS  400 runs on corrupted streams, 0 crashes / sanitizer reports
+== 5. real streams (report only)
+--- ffmpeg_eac3_5.1.eac3
+access units              : 230
+with an EMDF container    : 0 (codecdatae read as: spec 8 bits 0, variable_bits(8) 0)
+== result: PASS
